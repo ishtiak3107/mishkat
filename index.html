@@ -33,7 +33,8 @@
   --jadwal:0 0 0 1px var(--gold),0 0 0 4px var(--paper),0 0 0 5px rgba(46,80,144,.5);
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
+:root{--rail-h:100px;--z-ar:1;--z-en:1;--z-bn:1;--z-tl:1}
 html{-webkit-text-size-adjust:100%}
 body{
   background:var(--ink);color:var(--on-ink);font-family:var(--f-ui);
@@ -104,7 +105,7 @@ nav.tabs button[aria-current="page"]::after{
 .wrap.solo{grid-template-columns:1fr}
 @media(max-width:1000px){.wrap{grid-template-columns:1fr}}
 
-aside.side{position:sticky;top:74px;max-height:calc(100vh - 96px);display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--ink-3);border-radius:var(--r)}
+aside.side{position:sticky;top:calc(var(--rail-h) + 12px);max-height:calc(100vh - var(--rail-h) - 24px);display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--ink-3);border-radius:var(--r)}
 @media(max-width:1000px){aside.side{position:static;max-height:none}}
 .side-hd{padding:11px 13px;border-bottom:1px solid var(--ink-3);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .side-hd h2{margin:0;font-family:var(--f-ui);font-size:10.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-lt)}
@@ -169,7 +170,7 @@ aside.side{position:sticky;top:74px;max-height:calc(100vh - 96px);display:flex;f
 .basmala span{font-family:var(--f-quran);font-size:clamp(20px,4.4vw,27px);color:var(--rubric);direction:rtl}
 
 /* ── ayah rows ──────────────────────────────────────────── */
-.ayah{padding:19px 30px;border-bottom:1px solid rgba(120,100,60,.2);position:relative;scroll-margin-top:86px}
+.ayah{padding:19px 30px;border-bottom:1px solid rgba(120,100,60,.2);position:relative;scroll-margin-top:calc(var(--rail-h) + 12px)}
 @media(max-width:620px){.ayah{padding:16px 15px}}
 .ayah:last-child{border-bottom:none}
 .ayah:target,.ayah.lit{background:linear-gradient(90deg,rgba(176,138,62,.16),rgba(176,138,62,.03))}
@@ -264,7 +265,7 @@ aside.side{position:sticky;top:74px;max-height:calc(100vh - 96px);display:flex;f
 .pillar span{font-size:12.6px;color:var(--on-paper-dim);line-height:1.5;display:block}
 
 /* ── hadith ─────────────────────────────────────────────── */
-.hd{padding:20px 26px;border-bottom:1px solid rgba(120,100,60,.2);scroll-margin-top:86px}
+.hd{padding:20px 26px;border-bottom:1px solid rgba(120,100,60,.2);scroll-margin-top:calc(var(--rail-h) + 12px)}
 @media(max-width:620px){.hd{padding:16px 15px}}
 .hd-n{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex-wrap:wrap}
 .hd-n b{font-family:var(--f-ui);font-size:10.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--rubric)}
@@ -387,7 +388,7 @@ select.sel:focus,input.txt:focus{border-color:var(--gold);outline:none}
 .vtable{background:var(--paper);border-radius:var(--r);overflow:hidden}
 .vrow{display:grid;grid-template-columns:64px 1.15fr 1.35fr 1.35fr 66px;gap:12px;padding:11px 16px;border-bottom:1px solid rgba(120,100,60,.16);align-items:center;color:var(--on-paper);width:100%;text-align:start;transition:background .12s}
 .vrow:hover{background:var(--paper-2)}
-.vrow.hdr{background:var(--paper-2);font-family:var(--f-ui);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--rubric);font-weight:600;position:sticky;top:64px;z-index:5}
+.vrow.hdr{background:var(--paper-2);font-family:var(--f-ui);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--rubric);font-weight:600;position:sticky;top:var(--rail-h);z-index:5}
 .vrow .vw{font-family:var(--f-ar);font-size:23px;direction:rtl;text-align:right;color:#14161A;line-height:1.5}
 .vrow .vr{font-family:var(--f-ar);font-size:16px;color:var(--lapis);letter-spacing:.16em;direction:rtl;unicode-bidi:isolate}
 .vrow .ve{font-family:var(--f-disp);font-size:14.4px;color:#26282C}
@@ -841,6 +842,106 @@ body.has-transport .backchip{bottom:70px}
 .ab-ft span{font-size:11.6px;color:var(--on-paper-dim);font-style:italic;flex:1;min-width:150px}
 @media(max-width:620px){.about-grid{grid-template-columns:1fr}}
 
+
+/* ══ TEXT SIZE (Settings) — each script scales from its own base ══ */
+.a-ar{font-size:calc(clamp(21px,3.7vw,29px) * var(--z-ar))}
+.d-ar{font-size:calc(clamp(20px,3.5vw,27px) * var(--z-ar))}
+.hd .h-ar{font-size:calc(clamp(19px,3.2vw,24px) * var(--z-ar))}
+.res .r-ar{font-size:calc(21px * var(--z-ar))}
+.bmk .r-ar{font-size:calc(20px * var(--z-ar))}
+.hz-ar{font-size:calc(clamp(22px,4vw,31px) * var(--z-ar))}
+.c-ex .ar{font-size:calc(21px * var(--z-ar))}
+.wchip .wa{font-size:calc(22px * var(--z-ar))}
+.basmala span{font-size:calc(clamp(20px,4.4vw,27px) * var(--z-ar))}
+.tafsir-box .body[lang="ar"]{font-size:calc(19px * var(--z-ar))}
+.c-word{font-size:calc(clamp(44px,11vw,66px) * var(--z-ar))}
+.a-en{font-size:calc(16.5px * var(--z-en))}
+.d-en{font-size:calc(16px * var(--z-en))}
+.hd .h-en{font-size:calc(15.8px * var(--z-en))}
+.res .r-tx{font-size:calc(14.6px * var(--z-en))}
+.bmk .r-tx{font-size:calc(14.4px * var(--z-en))}
+.c-ex .tx{font-size:calc(14px * var(--z-en))}
+.wchip .we{font-size:calc(12.4px * var(--z-en))}
+.tafsir-box .body{font-size:calc(15px * var(--z-en))}
+.hz-prompt{font-size:calc(16px * var(--z-en))}
+.c-en{font-size:calc(22px * var(--z-en))}
+.m-why{font-size:calc(15.2px * var(--z-en))}
+.d-note{font-size:calc(13.6px * var(--z-en))}
+.a-bn{font-size:calc(16px * var(--z-bn))}
+.d-bn{font-size:calc(15.4px * var(--z-bn))}
+.hd .h-bn{font-size:calc(15.4px * var(--z-bn))}
+.res .r-tx[lang="bn"]{font-size:calc(14.6px * var(--z-bn))}
+.bmk .r-tx[lang="bn"]{font-size:calc(14.4px * var(--z-bn))}
+.c-ex .tx[lang="bn"]{font-size:calc(13.8px * var(--z-bn))}
+.wchip .wb{font-size:calc(12.2px * var(--z-bn))}
+.tafsir-box .body[lang="bn"]{font-size:calc(15px * var(--z-bn))}
+.c-bn{font-size:calc(20px * var(--z-bn))}
+.unwan .u-bn{font-size:calc(16px * var(--z-bn))}
+.vrow .vb{font-size:calc(14px * var(--z-bn))}
+.hz-prompt[lang="bn"]{font-size:calc(16px * var(--z-bn))}
+.a-tl{font-size:calc(15.2px * var(--z-tl))}
+.d-tl{font-size:calc(14.6px * var(--z-tl))}
+.wchip .wt{font-size:calc(11.5px * var(--z-tl))}
+.c-tl{font-size:calc(20px * var(--z-tl))}
+.vrow .vt{font-size:calc(12.2px * var(--z-tl))}
+
+/* ══ HEADER TOOLS & SETTINGS ═════════════════════════════ */
+.hdr-tools{grid-area:langs;display:flex;align-items:center;gap:8px;justify-self:end}
+.gear{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--ink-4);
+  border-radius:var(--r);color:var(--on-ink-dim);background:var(--ink-2);flex-shrink:0;transition:.15s}
+.gear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gear:hover{border-color:var(--gold);color:var(--gold-lt)}
+.gear:hover svg{transform:rotate(40deg);transition:transform .3s}
+.set-in{width:min(720px,100%)}
+.fs-row{display:grid;grid-template-columns:120px auto 1fr auto 52px;gap:10px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--paper-3)}
+.fs-lbl b{display:block;font-family:var(--f-disp);font-size:15.5px;color:#15171B}
+.fs-lbl span{font-size:12.5px;color:var(--on-paper-dim)}
+.fs-row input[type=range]{width:100%;accent-color:var(--gold);min-width:0}
+.fs-step{width:38px;height:34px;border:1px solid var(--paper-3);border-radius:var(--r);background:#fff;
+  font-family:var(--f-disp);font-size:13px;color:#15171B;transition:.14s}
+.fs-step.big{font-size:17px}
+.fs-step:hover{border-color:var(--gold)}
+.fs-val{font-family:var(--f-ui);font-size:13px;font-variant-numeric:tabular-nums;color:var(--rubric);text-align:end;font-weight:600}
+.fs-prev{margin:16px 0 14px;padding:16px 18px;background:#fff;border:1px solid var(--paper-3);border-radius:var(--r)}
+.fs-prev-lbl{font-family:var(--f-ui);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--rubric);font-weight:600;margin-bottom:6px}
+.fs-prev .a-ar{margin-bottom:8px}
+.fs-prev .a-en,.fs-prev .a-bn{margin-top:6px}
+.set-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--paper-3);cursor:pointer}
+.set-row input{accent-color:var(--gold);width:18px;height:18px;margin-top:3px;flex-shrink:0}
+.set-row b{display:block;font-family:var(--f-disp);font-size:15.5px;color:#15171B}
+.set-row i{display:block;font-style:normal;font-size:13px;color:var(--on-paper-dim);line-height:1.5;margin-top:1px}
+.set-field{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--paper-3);flex-wrap:wrap}
+.set-field label{font-family:var(--f-disp);font-size:15.5px;color:#15171B;min-width:150px}
+.modal-body select.set-sel{background:#fff;color:#15171B;border-color:var(--paper-3);flex:1;min-width:0;max-width:380px;width:auto}
+.set-card{border:1px solid var(--paper-3);border-radius:var(--r);background:#fff;padding:14px 16px;margin-bottom:11px}
+.set-card b{font-family:var(--f-disp);font-size:16px;color:#15171B}
+.set-card p{font-size:13.6px;margin:4px 0 10px}
+.set-card input[type=file]{font-size:13px;color:var(--on-paper);max-width:100%}
+.set-sum{margin-top:12px;padding:12px 14px;background:var(--paper-2);border-left:3px solid var(--gold);border-radius:var(--r);
+  font-size:13.6px;color:#2A2C30;line-height:1.7}
+.modal-body .btn{color:var(--on-paper);background:#fff;border-color:var(--paper-3)}
+.modal-body .btn:hover{border-color:var(--lapis);color:var(--lapis)}
+.modal-body .btn.pri{background:var(--gold);border-color:var(--gold);color:#12100A}
+.modal-body .btn.gh{background:transparent}
+@media(max-width:620px){
+  .fs-row{grid-template-columns:1fr auto auto 46px;gap:7px}
+  .fs-row .fs-lbl{grid-column:1/-1}
+  .fs-row input[type=range]{grid-column:1;grid-row:2}
+  .set-field label{min-width:0;flex:1 1 100%}
+  .modal-body select.set-sel{max-width:none;flex:1 1 100%}
+}
+
+/* āyah reference: 10:4/109 */
+.of{opacity:.72;font-weight:400}
+.mini.aref{border-color:transparent;background:none;color:#6E6656;font-variant-numeric:tabular-nums;cursor:default}
+
+/* phones: when reading further down, fold the search row away so the pinned header stays slim */
+@media(max-width:760px){
+  body.scrolled .gsearch{display:none}
+  body.scrolled .rail-in{grid-template-areas:'brand langs' 'nav nav'}
+}
+
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 @media print{
   body{background:#fff}.rail,.side,.a-acts,.bar,.grades,.c-bar{display:none !important}
@@ -888,11 +989,16 @@ body.has-transport .backchip{bottom:70px}
              onkeydown="if(event.key==='Enter')runSearch()">
     </div>
 
+    <div class="hdr-tools">
     <div class="langs" role="group" aria-label="Display languages">
-      <button data-l="ar" onclick="tog('ar')" aria-pressed="true" title="Arabic">ع</button>
-      <button data-l="en" onclick="tog('en')" aria-pressed="true" title="English">EN</button>
-      <button data-l="bn" onclick="tog('bn')" aria-pressed="true" title="Bangla">বাংলা</button>
-      <button data-l="tl" onclick="tog('tl')" aria-pressed="false" title="Pronunciation (romanised)">Aa</button>
+        <button data-l="ar" onclick="tog('ar')" aria-pressed="true" title="Arabic">ع</button>
+        <button data-l="en" onclick="tog('en')" aria-pressed="true" title="English">EN</button>
+        <button data-l="bn" onclick="tog('bn')" aria-pressed="true" title="Bangla">বাংলা</button>
+        <button data-l="tl" onclick="tog('tl')" aria-pressed="false" title="Pronunciation (romanised)">Aa</button>
+      </div>
+      <button class="gear" onclick="openSettings()" aria-label="Settings" title="Settings — text size, languages, recitation, backup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -1407,7 +1513,7 @@ function nextInQueue(){
   if(q&&a<queueEndAyah(q,s)){
     playAyah(s,a+1,q);
     const el=$('#a'+s+'-'+(a+1));
-    if(el&&state.follow) el.scrollIntoView({block:'center',behavior:'smooth'});
+    if(el&&state.follow) reveal(el,true);
     return;
   }
   // step into the next sūrah of a multi-sūrah range
@@ -1465,7 +1571,7 @@ function paintTransport(){
     <button class="tp-b" onclick="nextAyahPlay()" ${a>=n&&(!AUD.queue||AUD.queue.sTo==null||s>=AUD.queue.sTo)?'disabled':''} aria-label="Next āyah">⏭</button>
     <button class="tp-b stop" onclick="stopAll()" aria-label="Stop and return to the top">⏹</button>
     <div class="tp-tx">
-      <b>${esc(META[s-1].en)} · ${s}:${a}</b>
+      <b>${esc(META[s-1].en)} · ${ayRef(s,a)}</b>
       <span>${AUD.paused?'Paused':(AUD.queue?(AUD.queue.sTo!=null?`Reciting ${AUD.queue.sFrom}–${AUD.queue.sTo}`:'Reciting the sūrah'):'Playing')}
         · ${esc((RECITERS.find(r=>r[0]===AUD.reciter)||[,AUD.reciter])[1])}</span>
     </div>
@@ -1491,7 +1597,7 @@ function jumpToPlaying(){
   const [s,a]=AUD.playing.split(':').map(Number);
   if(state.view!=='quran'){ go('quran'); openSurah(s); }
   else if(s!==state.surah) openSurah(s);
-  setTimeout(()=>{ const el=$('#a'+s+'-'+a); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); },60);
+  setTimeout(()=>{ const el=$('#a'+s+'-'+a); if(el) reveal(el,true); },60);
 }
 function toggleAyah(s,a,btn){
   // the āyah's own button: start it, or pause/resume it if it is the one playing
@@ -1526,7 +1632,7 @@ function stopAll(){
 function playSurah(){
   if(AUD.queue){ stopAudio(); return; }
   const s=state.surah; playAyah(s,1,{to:QURAN[String(s)].length,from:1,sFrom:s,laps:1});
-  const el=$('#a'+s+'-1'); if(el) el.scrollIntoView({block:'center',behavior:'smooth'});
+  const el=$('#a'+s+'-1'); if(el) reveal(el,true);
 }
 function setReciter(v){ AUD.reciter=v; store.set('reciter',v);
   const has=!!(DATA.SEG&&DATA.SEG[v]);
@@ -1667,7 +1773,9 @@ function markWord(s,a,wi){
   if(el){ el.classList.add('on');
     const art=el.closest('.ayah'); 
     if(art&&state.follow){ const r=el.getBoundingClientRect();
-      if(r.top<80||r.bottom>innerHeight-60) el.scrollIntoView({block:'center',behavior:'smooth'}); } }
+      const top=($('.rail')?$('.rail').getBoundingClientRect().bottom:0)+12;
+      const bot=innerHeight-($('#transport')?84:24);
+      if(r.top<top||r.bottom>bot) el.scrollIntoView({block:'center',behavior:'smooth'}); } }
 }
 
 /* render an āyah's Arabic as individually addressable words */
@@ -1762,7 +1870,7 @@ function playSelection(){
   const to=sel.to??sel.from;
   playAyah(state.surah,sel.from,{to, from:sel.from, loop:true, laps:(sel.laps||1)});
   const el=$('#a'+state.surah+'-'+sel.from);
-  if(el) el.scrollIntoView({block:'center',behavior:'smooth'});
+  if(el) reveal(el,true);
 }
 
 /* ══ SŪRAH RANGE — recite several sūrahs in one run ══════ */
@@ -2036,7 +2144,7 @@ function hifzRun(){
   $('#hzout').innerHTML=`
     <div class="bar"><button class="btn gh" onclick="hifzSetup()">← Set up</button>
       <div style="flex:1"></div>
-      <span class="c-count"><span class="hz-state ${st?'s'+st:''}"></span>${esc(META[s-1].en)} ${s}:${a}</span></div>
+      <span class="c-count"><span class="hz-state ${st?'s'+st:''}"></span>${esc(META[s-1].en)} ${ayRef(s,a)}</span></div>
     <div class="sheet">
       <div class="hz-ayah">
         <div class="a-top" style="justify-content:flex-start">${khatim(a)}</div>
@@ -2179,7 +2287,7 @@ function darsList(){
     const [s,a]=k.split(':').map(Number);
     const v=(QURAN[String(s)]||[])[a-1]; if(!v) return '';
     return `<div class="bmk">
-      <div class="r-ref">${esc(META[s-1].en)} · ${k}
+      <div class="r-ref">${esc(META[s-1].en)} · ${ayRef(s,a)}
         <button onclick="jump(${s},${a})">Open →</button>
         <button onclick="dropSaved('${k}')">Remove</button></div>
       ${L.ar?`<div class="r-ar">${esc(v[0])}</div>`:''}
@@ -2321,7 +2429,7 @@ function duaList(){
   $('#dulist').innerHTML=rows.length?rows.map((o,i)=>{
     const v=QURAN[String(o.s)][o.a-1], k=`${o.s}:${o.a}`;
     return `<div class="dua" id="d${o.s}-${o.a}">
-      <div class="d-hd"><b>${esc(META[o.s-1].en)} · ${k}</b>
+      <div class="d-hd"><b>${esc(META[o.s-1].en)} · ${ayRef(o.s,o.a)}</b>
         <span class="chip">${esc(o.w)}</span>
         ${o.cont?`<span class="chip">continues ${o.s}:${o.a-1}</span>`:''}</div>
       ${L.ar?`<div class="d-ar">${esc(v[0])}</div>`:''}
@@ -2458,7 +2566,7 @@ function manarText(e){
   for(let a=from;a<=to;a++){
     const v=QURAN[String(s)][a-1]; if(!v) continue;
     h+=`<div class="m-ayah">
-      <div class="m-ref">${esc(META[s-1].en)} · ${s}:${a}</div>
+      <div class="m-ref">${esc(META[s-1].en)} · ${ayRef(s,a)}</div>
       ${L.ar?`<div class="d-ar">${esc(v[0])}</div>`:''}
       ${L.en?`<div class="d-en">${esc(v[1])}</div>`:''}
       ${L.bn?`<div class="d-bn">${esc(v[2])}</div>`:''}
@@ -2940,10 +3048,11 @@ function aboutView(){
   <div class="sheet-pad">
     <p class="lede">Mishkāt is one file that opens in any browser. Most of it works with no connection.
       The row of tabs at the top is the whole map — here is what each one holds.</p>
-    <p style="font-size:14.2px;color:var(--on-paper-dim)">Three controls work everywhere: the
+    <p style="font-size:14.2px;color:var(--on-paper-dim)">Four controls work everywhere: the
       <b>search box</b> finds a word or topic across the Qur'ān, the stored ḥadīth and the vocabulary
       (or type a reference like 2:255 to go straight there); the <b>ع · EN · বাংলা</b> buttons switch each
-      language on or off; and <b>Aa</b> adds a romanised pronunciation line.</p>
+      language on or off; <b>Aa</b> adds a romanised pronunciation line; and the <b>gear</b> beside them opens Settings — text size
+      for each script, which languages show, recitation, and a backup of everything you've saved.</p>
   </div></div>
   <div class="about-grid">${ABOUT.map(([v,en,ar,tag,what,pts,net])=>`
     <article class="about-card">
@@ -2957,6 +3066,213 @@ function aboutView(){
   <div class="note" style="margin-top:14px"><b>A study aid, not a muftī.</b> Nothing here is a ruling.
     For copyright, sources, the disclaimer and privacy, see the links at the foot of the page
     or <button class="link" onclick="openLegal('copyright')">open them here</button>.</div>`;
+}
+</script>
+<script>/* ══ SETTINGS — text size, languages, recitation, backup ══ */
+const FS_KEYS=[
+  ['ar','Arabic','العربية'],
+  ['en','English','English'],
+  ['bn','Bangla','বাংলা'],
+  ['tl','Pronunciation','Aa'],
+];
+const FS_MIN=70, FS_MAX=200, FS_STEP=5;
+const fsz={ar:100,en:100,bn:100,tl:100};
+
+/* every key the app writes — a backup carries exactly these */
+const BACKUP_KEYS=['bm','nt','hz','log','goal','srs','stats','langs','salah',
+                   'reciter','rate','repeat','karaoke','follow','fontsz'];
+
+async function settingsLoad(){
+  const s=await store.get('fontsz');
+  if(s&&typeof s==='object') for(const k of Object.keys(fsz))
+    if(typeof s[k]==='number') fsz[k]=Math.min(FS_MAX,Math.max(FS_MIN,s[k]));
+  applyFontSizes();
+}
+function applyFontSizes(){
+  const r=document.documentElement.style;
+  for(const k of Object.keys(fsz)) r.setProperty('--z-'+k,(fsz[k]/100).toFixed(2));
+}
+function setFs(k,v,save){
+  fsz[k]=Math.min(FS_MAX,Math.max(FS_MIN,Math.round(v/FS_STEP)*FS_STEP));
+  applyFontSizes();
+  const lab=$('#fsv-'+k); if(lab) lab.textContent=fsz[k]+'%';
+  const rng=$('#fsr-'+k); if(rng&&+rng.value!==fsz[k]) rng.value=fsz[k];
+  if(save) store.set('fontsz',{...fsz});
+}
+function resetFs(){ for(const k of Object.keys(fsz)) setFs(k,100,false); store.set('fontsz',{...fsz}); toast('Text sizes reset'); }
+
+let setTab='text';
+function openSettings(tab){
+  if(tab) setTab=tab;
+  let m=$('#setModal');
+  if(!m){
+    m=document.createElement('div'); m.id='setModal'; m.className='modal';
+    m.addEventListener('click',e=>{ if(e.target===m) closeSettings(); });
+    document.body.appendChild(m);
+    document.addEventListener('keydown',setKey);
+  }
+  renderSettings();
+  document.body.style.overflow='hidden';
+}
+function setKey(e){ if(e.key==='Escape') closeSettings(); }
+function closeSettings(){
+  const m=$('#setModal'); if(m) m.remove();
+  document.body.style.overflow='';
+  document.removeEventListener('keydown',setKey);
+}
+
+function renderSettings(){
+  const m=$('#setModal'); if(!m) return;
+  const T=[['text','Text size','حجم الخط'],['show','Languages','اللغات'],
+           ['audio','Recitation','التلاوة'],['data','Your data','بياناتك']];
+  m.innerHTML=`<div class="modal-in set-in" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-hd">
+      <div><b>Settings</b><span class="ar-inline" style="margin-left:10px">الإعدادات</span></div>
+      <button class="modal-x" onclick="closeSettings()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-tabs">${T.map(([k,en,ar])=>`
+      <button class="${setTab===k?'on':''}" onclick="setTab='${k}';renderSettings()">${esc(en)}<i>${esc(ar)}</i></button>`).join('')}</div>
+    <div class="modal-body sheet-pad" id="setBody">${settingsBody()}</div>
+    <div class="modal-ft"><span>Saved on this device as you change it</span>
+      <button class="btn" onclick="closeSettings()">Done</button></div>
+  </div>`;
+  if(setTab==='text') fillPreviewTl();
+}
+
+function settingsBody(){
+  const L=state.langs;
+  if(setTab==='text'){
+    const v=QURAN['1'][1];
+    return `
+    <p class="lede">Make each script as large as you find comfortable. Changes apply everywhere at once —
+      the Qur'ān, tafsīr, ḥadīth, duʿā, flashcards and word-by-word.</p>
+    ${FS_KEYS.map(([k,en,ar])=>`
+      <div class="fs-row">
+        <div class="fs-lbl"><b>${esc(en)}</b><span class="${k==='ar'?'ar-inline':''}">${esc(ar)}</span></div>
+        <button class="fs-step" onclick="setFs('${k}',fsz.${k}-${FS_STEP},true)" aria-label="Smaller ${esc(en)} text">A−</button>
+        <input type="range" id="fsr-${k}" min="${FS_MIN}" max="${FS_MAX}" step="${FS_STEP}" value="${fsz[k]}"
+          aria-label="${esc(en)} text size"
+          oninput="setFs('${k}',+this.value,false)" onchange="setFs('${k}',+this.value,true)">
+        <button class="fs-step big" onclick="setFs('${k}',fsz.${k}+${FS_STEP},true)" aria-label="Larger ${esc(en)} text">A+</button>
+        <span class="fs-val" id="fsv-${k}">${fsz[k]}%</span>
+      </div>`).join('')}
+    <div class="fs-prev">
+      <div class="fs-prev-lbl">Preview · Al-Fātiḥah 1:2</div>
+      <div class="a-ar" style="flex:none">${esc(v[0])}</div>
+      <div class="a-tl" id="fsPrevTl"><span class="a-lbl">Pron.</span>al-ḥamdu lillāhi rabbi l-ʿālamīna</div>
+      <div class="a-en"><span class="a-lbl">EN</span>${esc(v[1])}</div>
+      <div class="a-bn"><span class="a-lbl">বাংলা</span>${esc(v[2])}</div>
+    </div>
+    <button class="btn gh" onclick="resetFs()">Reset all to 100%</button>`;
+  }
+  if(setTab==='show'){
+    const row=(k,en,desc)=>`<label class="set-row">
+      <input type="checkbox" ${L[k]?'checked':''} onchange="setLang('${k}',this.checked)">
+      <span><b>${esc(en)}</b><i>${esc(desc)}</i></span></label>`;
+    return `<p class="lede">Choose what appears under each āyah. The same switches sit at the top
+      right of every page.</p>
+      ${row('ar','Arabic','The Qur\'ānic text itself')}
+      ${row('en','English','Translation')}
+      ${row('bn','Bangla · বাংলা','Translation by Muhiuddin Khan')}
+      ${row('tl','Pronunciation','A romanised line to read the Arabic aloud')}
+      <p style="font-size:13px;color:var(--on-paper-dim);margin-top:12px">At least one of Arabic, English
+      or Bangla always stays on.</p>`;
+  }
+  if(setTab==='audio'){
+    return `<p class="lede">How recitation plays. The same controls appear above every sūrah.</p>
+      <div class="set-field"><label for="sReciter">Reciter</label>
+        <select class="sel set-sel" id="sReciter" onchange="setReciter(this.value);refreshAudioBar()">
+          ${RECITERS.map(([id,en])=>`<option value="${id}" ${id===AUD.reciter?'selected':''}>${esc(en)}${DATA.SEG&&DATA.SEG[id]?' · word timings':''}</option>`).join('')}
+        </select></div>
+      <div class="set-field"><label for="sRate">Speed</label>
+        <select class="sel set-sel" id="sRate" onchange="setRate(this.value);refreshAudioBar()">
+          ${[0.5,0.75,1,1.25,1.5].map(r=>`<option value="${r}" ${r===AUD.rate?'selected':''}>${r}×</option>`).join('')}
+        </select></div>
+      <div class="set-field"><label for="sRep">Repeat each āyah</label>
+        <select class="sel set-sel" id="sRep" onchange="setRepeat(this.value);refreshAudioBar()">
+          ${[1,2,3,5,7].map(r=>`<option value="${r}" ${r===AUD.repeat?'selected':''}>${r===1?'once':r+' times'}</option>`).join('')}
+        </select></div>
+      <label class="set-row"><input type="checkbox" ${state.karaoke?'checked':''}
+        onchange="setKaraoke(this.checked)"><span><b>Highlight each word</b>
+        <i>Lights up the word the reciter is on. Exact for reciters marked "word timings", estimated for the rest.</i></span></label>
+      <label class="set-row"><input type="checkbox" ${state.follow?'checked':''}
+        onchange="state.follow=this.checked;store.set('follow',state.follow);refreshAudioBar()"><span><b>Auto-scroll</b>
+        <i>Keeps the āyah being recited in view.</i></span></label>`;
+  }
+  // data
+  return `<p class="lede">Bookmarks, notes, memorisation and flashcard progress, prayer-time location and
+    these settings live only in this browser, on this device. Clearing browser data erases them, and
+    they don't follow you to another phone or computer.</p>
+    <div class="set-card">
+      <b>Save a backup</b>
+      <p>Downloads one small file holding everything above. Keep it somewhere safe.</p>
+      <button class="btn pri" onclick="exportBackup()">Download backup</button>
+    </div>
+    <div class="set-card">
+      <b>Restore from a backup</b>
+      <p>Choose a backup file. You'll see what it holds before anything is replaced.</p>
+      <input type="file" id="bkFile" accept=".json,application/json" onchange="readBackup(this.files[0])">
+      <div id="bkPreview"></div>
+    </div>`;
+}
+async function fillPreviewTl(){
+  try{ await ensureWBW(); const t=ayahTranslit(1,2); const el=$('#fsPrevTl');
+    if(el&&t) el.innerHTML=`<span class="a-lbl">Pron.</span>${esc(t)}`; }catch(e){}
+}
+function setLang(k,on){
+  if(!!state.langs[k]===on) return;
+  tog(k);
+  setTimeout(()=>{ if(setTab==='show') renderSettings(); },30);   // reflect the "one stays on" rule
+}
+function refreshAudioBar(){
+  if(state.view==='quran'&&$('#qbar')) $('#qbar').innerHTML=audioBar();
+}
+
+/* ── backup ─────────────────────────────────────────────── */
+async function exportBackup(){
+  const data={};
+  for(const k of BACKUP_KEYS){ const v=await store.get(k); if(v!==null&&v!==undefined) data[k]=v; }
+  const payload={app:'mishkat',version:1,saved:new Date().toISOString(),data};
+  const blob=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='mishkat-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast('Backup downloaded');
+}
+let pendingBackup=null;
+function readBackup(file){
+  const box=$('#bkPreview'); pendingBackup=null;
+  if(!file){ box.innerHTML=''; return; }
+  const fr=new FileReader();
+  fr.onload=()=>{
+    let p=null;
+    try{ p=JSON.parse(fr.result); }catch(e){}
+    if(!p||p.app!=='mishkat'||!p.data||typeof p.data!=='object'){
+      box.innerHTML='<div class="note paper-note" style="margin-top:10px"><b>That isn\'t a Mishkāt backup.</b> Choose the file this app downloaded.</div>';
+      return;
+    }
+    const d={}; for(const k of BACKUP_KEYS) if(k in p.data) d[k]=p.data[k];
+    pendingBackup=d;
+    const n=(x)=>Array.isArray(x)?x.length:(x&&typeof x==='object'?Object.keys(x).length:0);
+    const known=d.srs?Object.values(d.srs).filter(v=>v>=3).length:0;
+    box.innerHTML=`<div class="set-sum">
+      <div>Saved <b>${esc((p.saved||'').slice(0,10)||'—')}</b></div>
+      <div>${n(d.bm)} bookmarks · ${n(d.nt)} notes · ${n(d.hz)} āyāt in memorisation · ${known} words known</div>
+      ${d.salah&&d.salah.loc?`<div>Prayer location: ${esc(d.salah.loc.label||'set')}</div>`:''}
+      <p style="margin:10px 0 8px;font-size:13.4px">Restoring replaces what is on this device now. The page then reloads.</p>
+      <button class="btn pri" onclick="applyBackup()">Replace and restore</button>
+      <button class="btn gh" onclick="pendingBackup=null;$('#bkPreview').innerHTML='';$('#bkFile').value=''">Cancel</button>
+    </div>`;
+  };
+  fr.readAsText(file);
+}
+async function applyBackup(){
+  if(!pendingBackup) return;
+  for(const [k,v] of Object.entries(pendingBackup)) await store.set(k,v);
+  toast('Restored — reloading');
+  setTimeout(()=>location.reload(),700);
 }
 </script>
 <script>/* ══ LEGAL — copyright, licences, disclaimer, privacy ════ */
@@ -3095,7 +3411,7 @@ function renderLegal(){
   const L=LEGAL[legalTab];
   m.innerHTML=`<div class="modal-in" role="dialog" aria-modal="true" aria-label="Legal information">
     <div class="modal-hd">
-      <div><b>Mishkāt</b><span class="ar-inline" style="margin-inline-start:9px">مشكاة</span></div>
+      <div><b>Mishkāt</b><span class="ar-inline" style="margin-left:10px">مشكاة</span></div>
       <button class="modal-x" onclick="closeLegal()" aria-label="Close">✕</button>
     </div>
     <div class="modal-tabs">${Object.entries(LEGAL).map(([k,v])=>`
@@ -3174,6 +3490,8 @@ async function boot(){
   const savedL=await store.get('langs'); if(savedL) state.langs=savedL;
   await ufLoad();
   await salahLoad();
+  await settingsLoad();
+  watchRail();
   AUD.reciter=await store.get('reciter')||AUD.reciter;
   AUD.rate=await store.get('rate')||1; AUD.repeat=await store.get('repeat')||1;
   const k=await store.get('karaoke'); if(k!==null) state.karaoke=k;
@@ -3239,7 +3557,7 @@ function jumpAyah(){
   const max=META[state.surah-1].c;
   if(!a||a<1||a>max){ toast(`This sūrah has ${max} āyāt`); return; }
   const t=$('#a'+state.surah+'-'+a);
-  if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); t.classList.add('lit');
+  if(t){ reveal(t,true); t.classList.add('lit');
          setTimeout(()=>t.classList.remove('lit'),2200); }
   el.blur();
 }
@@ -3253,7 +3571,7 @@ function openSurah(n,keep){
       <div class="u-ar">${esc(s.ar)}</div>
       <div class="u-en">${s.n}. ${esc(s.en)}${s.m?` — <span style="opacity:.72">${esc(s.m)}</span>`:''}</div>
       ${L.bn?`<div class="u-bn">${esc(s.bn)}</div>`:''}
-      <div class="u-meta"><span class="chip g">${s.t}</span><span class="chip">${s.c} āyāt</span><span class="chip">Juzʾ ${juzOf(n,1)}</span></div>
+      <div class="u-meta"><span class="chip g">${s.t}</span><span class="chip">${s.c} āyāt</span><span class="chip">${juzLabel(n)}</span></div>
       <div style="margin-top:12px"><button class="btn" style="background:rgba(255,255,255,.07);border-color:rgba(176,138,62,.5);color:var(--gold-lt)" onclick="openHifz(${n})">Memorise this sūrah</button></div>
     </div>${bas}<div id="ayahs">`;
   ay.forEach((a,i)=>{ h+=ayahHTML(n,i+1,a); });
@@ -3283,14 +3601,30 @@ function ayahHTML(sn,an,a){
       <button class="mini noteBtn${uf.nt[sn+':'+an]?' hasNote':''}" onclick="noteBox(${sn},${an},this)">Note</button>
       <button class="mini star${isBm(sn+':'+an)?' on':''}" onclick="toggleBm('${sn}:${an}','a',this)" aria-label="Bookmark">☆</button>
       <button class="mini" onclick="copyAyah(${sn},${an})">Copy</button>
-      <span class="mini" style="border-color:transparent;background:none">${sn}:${an}</span>
+      <span class="mini aref" title="Āyah ${an} of ${META[sn-1].c}">${ayRef(sn,an)}</span>
     </div></article>`;
 }
 
-const JUZ=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
-function juzOf(s,a){ // approximate juzʾ from cumulative ayah index
-  let idx=0; for(let i=1;i<s;i++) idx+=QURAN[String(i)].length; idx+=a;
-  return Math.min(30,Math.max(1,Math.ceil(idx/6236*30)));
+/* first āyah of each juzʾ (Ḥafṣ) — checked against the quran-meta dataset */
+const JUZ_START=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
+  [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],
+  [29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+function juzOf(s,a){
+  let j=1;
+  for(let i=0;i<JUZ_START.length;i++){
+    const [js,ja]=JUZ_START[i];
+    if(s>js||(s===js&&a>=ja)) j=i+1; else break;
+  }
+  return j;
+}
+function juzLabel(n){
+  const a=juzOf(n,1), b=juzOf(n,QURAN[String(n)].length);
+  return a===b?`Juzʾ ${a}`:`Juzʾ ${a}–${b}`;
+}
+/* 10:4/109 — the āyah, out of the sūrah's total */
+function ayRef(s,a){
+  const n=QURAN[String(s)]?QURAN[String(s)].length:'';
+  return `${s}:${a}<span class="of">/${n}</span>`;
 }
 
 function copyAyah(s,a){
@@ -3326,7 +3660,7 @@ async function loadTafsir(){
   const v=QURAN[String(s)][a-1];
   const out=$('#tfout');
   out.innerHTML=`<div class="sheet"><div class="unwan"><div class="u-ar">${esc(META[s-1].ar)}</div>
-    <div class="u-en">${META[s-1].en} ${s}:${a}</div></div>
+    <div class="u-en">${META[s-1].en} ${ayRef(s,a)}</div></div>
     ${ayahHTML(s,a,v)}
     <div class="sheet-pad"><span class="spin"></span>Fetching ${esc(label)}…</div></div>`;
   try{
@@ -3464,7 +3798,7 @@ function runSearch(){
   if(out.length){
     h+=`<div class="eyebrow" style="color:var(--gold-lt);margin:14px 0 8px">From the Qur'ān</div>`;
     h+=out.slice(0,120).map(r=>`<div class="res" onclick="jump(${r.s},${r.a})" tabindex="0" onkeydown="if(event.key==='Enter')jump(${r.s},${r.a})">
-      <div class="r-ref">${esc(META[r.s-1].en)} · ${r.s}:${r.a}</div>
+      <div class="r-ref">${esc(META[r.s-1].en)} · ${ayRef(r.s,r.a)}</div>
       ${state.langs.ar?`<div class="r-ar">${mark(esc(r.v[0]),r.hit==='ar'?raw:'')}</div>`:''}
       ${state.langs.en?`<div class="r-tx">${mark(esc(r.v[1]),q)}</div>`:''}
       ${state.langs.bn?`<div class="r-tx" lang="bn" style="margin-top:5px">${mark(esc(r.v[2]),raw)}</div>`:''}
@@ -3481,7 +3815,7 @@ function runSearch(){
   if(!out.length&&!hh.length&&!vv.length) h=`<div class="empty"><span class="big">لا شيء</span>Nothing matched "${esc(raw)}".<br><span style="font-size:13px">Try an English or Bangla word, or Arabic without vowel marks.</span></div>`;
   $('#sout').innerHTML=h; go('search');
 }
-function jump(s,a){ go('quran'); openSurah(s); const sp=$('#spick'); if(sp) sp.value=s; setTimeout(()=>{ const el=$('#a'+s+'-'+a); if(el){el.scrollIntoView({block:'center'});el.classList.add('lit');} },60); }
+function jump(s,a){ go('quran'); openSurah(s); const sp=$('#spick'); if(sp) sp.value=s; setTimeout(()=>{ const el=$('#a'+s+'-'+a); if(el){reveal(el);el.classList.add('lit');} },60); }
 
 /* ══ LUGHA — flashcards ══════════════════════════════════ */
 const lg={session:null,i:0,shown:false,srs:{},stats:{seen:0,known:0},mode:'home',rootFilter:null,page:150};
@@ -3553,7 +3887,7 @@ function exampleHTML(e){
   const ar=words.map(w=>w.startsWith('<mark>')?w:esc(w)).join(' ');
   const L=state.langs;
   return `<div class="c-ex">
-    <div class="ref">${esc(META[e.x[0]-1].en)} · ${key}</div>
+    <div class="ref">${esc(META[e.x[0]-1].en)} · ${ayRef(e.x[0],e.x[1])}</div>
     ${L.ar?`<div class="ar">${ar}</div>`:''}
     <button class="mini" style="margin-top:8px" onclick="playAyah(${e.x[0]},${e.x[1]},null)">▶ Listen to the āyah</button>
     ${L.en?`<div class="tx">${esc(ay[1])}</div>`:''}
@@ -3687,6 +4021,23 @@ function setKaraoke(v){ state.karaoke=v; store.set('karaoke',v);
   openSurah(state.surah,true);
   if(v&&AUD.playing){ const [s,a]=AUD.playing.split(':').map(Number);
     paintAyahWords(s,a).then(()=>prepareSeg(s,a)).then(startKaraoke); }
+}
+/* bring an āyah into view below the pinned header: centred if it fits, else its top edge */
+function reveal(el,smooth){
+  const rail=$('.rail'), top=rail?rail.offsetHeight:0, room=innerHeight-top-($('#transport')?84:16);
+  el.scrollIntoView({block:el.offsetHeight>room-24?'start':'center',behavior:smooth?'smooth':'auto'});
+}
+function watchRail(){
+  const rail=$('.rail'); if(!rail) return;
+  const set=()=>document.documentElement.style.setProperty('--rail-h',rail.offsetHeight+'px');
+  set();
+  try{ new ResizeObserver(set).observe(rail); }catch(e){ addEventListener('resize',set); }
+  let ticking=false;
+  addEventListener('scroll',()=>{
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(()=>{ const b=document.body.classList;
+      if(scrollY>160) b.add('scrolled'); else if(scrollY<40) b.remove('scrolled'); ticking=false; });
+  },{passive:true});
 }
 boot();
 </script>
