@@ -577,6 +577,15 @@ footer a{color:var(--lapis-lt)}
 .rg-row .sel{width:100%;min-width:0;margin:0}
 .rg-row .btn{padding:0;min-width:0}
 .rg-add{justify-self:start}
+.rg-name{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.rg-name .txt{flex:1 1 190px;min-width:0;font-size:16px}
+.setrow .rg-name .txt{background:#fff;color:#14161A;border-color:var(--paper-3)}
+.set-n{display:block;font-family:var(--f-disp);font-size:16.5px;color:#14161A;overflow-wrap:anywhere}
+.set-i{font-size:13px;color:var(--on-paper-dim);margin-top:2px}
+.set-b{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.mini.set-play{background:var(--gold);border-color:var(--gold);color:#12100A;font-weight:600}
+.set-empty{font-size:14px}
+#setbar:not(:empty){margin-bottom:14px}
 .rg-sum{flex:1 1 100%}
 .selecting .ayah{cursor:pointer}
 .selecting .ayah:hover{background:rgba(44,107,96,.07)}
@@ -1027,6 +1036,7 @@ body.has-transport .backchip{bottom:70px}
       </span>
     </div>
     <div id="qbar"></div>
+    <div id="setbar"></div>
     <div id="rangebar"></div>
     <div id="srangebar"></div>
     <div class="sheet" id="qsheet"></div>
@@ -1706,6 +1716,7 @@ function audioBar(){
     <button class="btn pri" id="surahPlay" onclick="playSurah()">▶ Recite the sūrah</button>
     <button class="btn" id="selBtn" onclick="toggleSelect()">Select āyāt</button>
     <button class="btn" id="ssBtn" onclick="toggleSurahSelect()">Select sūrahs</button>
+    <button class="btn" id="setsBtn" onclick="toggleSets()" aria-expanded="${setUI.open}">★ Saved sets${uf.sets.length?` (${uf.sets.length})`:''}</button>
     <label class="tgl"><input type="checkbox" ${state.karaoke?'checked':''} onchange="setKaraoke(this.checked)"><span>Highlight words</span></label>
     <label class="tgl"><input type="checkbox" ${state.follow?'checked':''} onchange="state.follow=this.checked;store.set('follow',state.follow)"><span>Auto-scroll</span></label>
     <span style="font-size:11.5px;color:var(--on-ink-dim)">Streams from the open recitation CDN — needs internet</span>
@@ -1816,8 +1827,8 @@ async function paintAyahWords(s,a){
 /* ══ ĀYAH RANGE SELECTION ════════════════════════════════ */
 /* ranges: one row each, as entered · open: the row whose end is still to be tapped
    auto: the starting row nobody has touched yet, replaced by the first tap        */
-const sel={on:false, ranges:[], laps:1, open:null, auto:false};
-function seedSelection(a){ sel.ranges=[{from:a,to:a}]; sel.open=null; sel.auto=true; }
+const sel={on:false, ranges:[], laps:1, open:null, auto:false, naming:null};
+function seedSelection(a){ sel.naming=null; sel.ranges=[{from:a,to:a}]; sel.open=null; sel.auto=true; }
 function toggleSelect(){
   sel.on=!sel.on;
   if(sel.on) seedSelection(firstVisibleAyah()); else{ sel.ranges=[]; sel.open=null; }
@@ -1907,12 +1918,98 @@ function renderRangeBar(){
     <button class="btn pri" onclick="playSelection()" ${count?'':'disabled'}>▶ Recite the selection</button>
     <button class="btn gh" onclick="clearSelection()">Clear</button>
     <button class="btn gh" onclick="toggleSelect()">Done</button>
+    ${sel.naming===null
+      ? `<button class="btn rg-save" onclick="startNaming()" ${count?'':'disabled'}>☆ Save this set</button>`
+      : `<div class="rg-name"><input class="txt" id="setName" type="text" maxlength="60" aria-label="Name for this set"
+           value="${esc(sel.naming)}" placeholder="${esc(setDefaultName(s,m))}" oninput="sel.naming=this.value"
+           onkeydown="if(event.key==='Enter')saveSet()">
+         <button class="btn pri" onclick="saveSet()" ${count?'':'disabled'}>Save</button>
+         <button class="btn gh" onclick="sel.naming=null;renderRangeBar()">Cancel</button></div>`}
   </div>`;
 }
 function playSelection(){
   const m=mergedRanges();
   if(!m.length){ toast('Tap an āyah first'); return; }
   playAyah(state.surah,m[0][0],{ranges:m, from:m[0][0], to:m[m.length-1][1], loop:true, laps:(sel.laps||1)});
+}
+
+/* ══ SAVED SETS — name a selection and use it again ══════ */
+const setUI={open:false, edit:null, del:null};
+const setDefaultName=(s,r)=>`${META[s-1].en} ${rangesLabel(r)}`;
+// keep only sets that point at real āyāt (a restored backup may hold anything)
+function cleanSets(x){
+  return (Array.isArray(x)?x:[]).filter(o=>o&&META[o.s-1]&&Array.isArray(o.r)&&o.r.length&&
+    o.r.every(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isInteger(r[1])&&r[0]>=1&&r[0]<=r[1]&&r[1]<=META[o.s-1].c))
+    .map((o,i)=>({id:i+1,n:String(o.n||setDefaultName(o.s,o.r)).slice(0,60),s:+o.s,r:o.r,l:+o.l||1}));
+}
+function startNaming(){ sel.naming=''; renderRangeBar(); $('#setName').focus(); }
+function saveSet(){
+  const s=state.surah, r=mergedRanges(); if(!r.length) return;
+  const l=sel.laps||1;
+  const same=uf.sets.find(o=>o.s===s&&JSON.stringify(o.r)===JSON.stringify(r));
+  const n=(sel.naming||'').trim()||(same?same.n:setDefaultName(s,r));
+  if(same){ same.n=n; same.l=l; }                // the same āyāt again: update, don't duplicate
+  else uf.sets.unshift({id:uf.sets.reduce((m,o)=>Math.max(m,o.id),0)+1,n,s,r,l});
+  sel.naming=null; setUI.open=true; storeSets(); renderRangeBar();
+  toast((same?'Updated ':'Saved ')+n);
+}
+function storeSets(){
+  store.set('sets',uf.sets); paintSets();
+  const b=$('#setsBtn'); if(b) b.textContent='★ Saved sets'+(uf.sets.length?` (${uf.sets.length})`:'');
+}
+function setRows(){
+  if(!uf.sets.length) return `<div class="bmk set-empty">No saved sets yet. On the Qur'ān tab, tap <b>Select āyāt</b>, choose your ranges, then <b>Save this set</b>.</div>`;
+  return uf.sets.map(o=>{
+    const c=o.r.reduce((t,[f,l])=>t+l-f+1,0);
+    return `<div class="bmk setrow">
+      ${setUI.edit===o.id
+        ? `<div class="rg-name"><input class="txt" id="setEdit" type="text" maxlength="60" aria-label="New name" value="${esc(o.n)}"
+             onkeydown="if(event.key==='Enter')renameSet(${o.id})">
+           <button class="mini" onclick="renameSet(${o.id})">Save name</button></div>`
+        : `<b class="set-n">${esc(o.n)}</b>`}
+      <div class="set-i">${esc(META[o.s-1].en)} · ${o.s}:${rangesLabel(o.r)} · ${c} āyah${c===1?'':'s'}${o.l>1?` · repeat ${o.l===99?'until stopped':o.l+'×'}`:''}</div>
+      <div class="set-b">
+        <button class="mini set-play" onclick="reciteSet(${o.id})">▶ Recite</button>
+        <button class="mini" onclick="openSet(${o.id})">Open</button>
+        <button class="mini" onclick="setUI.edit=${o.id};setUI.del=null;paintSets();$('#setEdit').focus()">Rename</button>
+        <button class="mini" onclick="deleteSet(${o.id})">${setUI.del===o.id?'Tap again to delete':'Delete'}</button>
+      </div></div>`; }).join('');
+}
+// the list lives in two places: under the reciter panel and on the study desk
+function paintSets(){
+  const q=$('#setbar'), d=$('#darsSets');
+  if(q) q.innerHTML=setUI.open&&state.view!=='dars'?setRows():'';
+  if(d) d.innerHTML=state.view==='dars'?setRows():'';
+}
+function toggleSets(){
+  setUI.open=!setUI.open; setUI.edit=setUI.del=null; paintSets();
+  const b=$('#setsBtn'); if(b) b.setAttribute('aria-expanded',setUI.open);
+}
+function renameSet(id){
+  const o=uf.sets.find(x=>x.id===id), v=$('#setEdit').value.trim();
+  if(v) o.n=v; setUI.edit=null; storeSets();
+}
+function deleteSet(id){
+  if(setUI.del!==id){ setUI.del=id; paintSets(); return; }
+  uf.sets=uf.sets.filter(o=>o.id!==id); setUI.del=null; storeSets(); toast('Set deleted');
+}
+function showSetSurah(o){
+  if(state.view!=='quran'){ pushReturn(); go('quran'); }
+  ssel.on=false; setUI.edit=setUI.del=null;
+}
+function reciteSet(id){
+  const o=uf.sets.find(x=>x.id===id); if(!o) return;
+  showSetSurah(o);
+  if(sel.on&&state.surah!==o.s) sel.on=false;
+  openSurah(o.s); paintSets();
+  setTimeout(()=>playAyah(o.s,o.r[0][0],{ranges:o.r, from:o.r[0][0], to:o.r[o.r.length-1][1], loop:true, laps:o.l}),120);
+}
+function openSet(id){
+  const o=uf.sets.find(x=>x.id===id); if(!o) return;
+  showSetSurah(o);
+  Object.assign(sel,{on:true, ranges:o.r.map(([from,to])=>({from,to})), laps:o.l, open:null, auto:false, naming:null});
+  setUI.open=false; openSurah(o.s,true); paintSets(); renderRangeBar();
+  scrollTo({top:Math.max(0,scrollY+$('#rangebar').getBoundingClientRect().top-railBottom()-10),behavior:'smooth'});
 }
 
 /* ══ SŪRAH RANGE — recite several sūrahs in one run ══════ */
@@ -2067,11 +2164,11 @@ function peekWord(i){
 }
 
 /* ══ BOOKMARKS & NOTES ═══════════════════════════════════ */
-const uf={bm:[], nt:{}, hz:{}, log:{}, goal:30};
+const uf={bm:[], nt:{}, hz:{}, log:{}, goal:30, sets:[]};
 async function ufLoad(){
   uf.bm=await store.get('bm')||[]; uf.nt=await store.get('nt')||{};
   uf.hz=await store.get('hz')||{}; uf.log=await store.get('log')||{};
-  uf.goal=await store.get('goal')||30;
+  uf.goal=await store.get('goal')||30; uf.sets=cleanSets(await store.get('sets'));
 }
 const today=()=>new Date().toISOString().slice(0,10);
 function logIt(kind,n){
@@ -2286,6 +2383,9 @@ function darsRender(){
       <span class="band"></span><div class="ar">${esc(META[r.s-1].ar)}</div><b>${esc(META[r.s-1].en)}</b>
       <span>${r.solid} solid${r.shaky?` · ${r.shaky} shaky`:''} of ${META[r.s-1].c}</span>
       <div class="pr"><i style="width:${Math.round(r.solid/META[r.s-1].c*100)}%"></i></div></button>`).join('')}</div>`:''}
+
+  <div class="eyebrow" style="color:var(--gold-lt);margin:24px 0 8px">Saved sets</div>
+  <div id="darsSets">${setRows()}</div>
 
   <div class="eyebrow" style="color:var(--gold-lt);margin:24px 0 8px">Bookmarks & notes</div>
   ${uf.bm.length||Object.keys(uf.nt).length
@@ -3075,6 +3175,7 @@ const ABOUT=[
  ['dars','Dars','الدرس','Your study desk',
   "Everything you have saved, and how your study is going.",
   ['Bookmarks and notes, gathered in one place',
+   'Saved sets — āyah selections you named, ready to recite again',
    'A daily card goal, a four-week activity strip and a running-days count',
    'Memorisation progress by sūrah — start memorising from any sūrah\'s header or end panel'],
   'Works offline. Saved only in this browser — clearing browser data erases it.'],
@@ -3121,7 +3222,7 @@ const FS_MIN=70, FS_MAX=200, FS_STEP=5;
 const fsz={ar:100,en:100,bn:100,tl:100};
 
 /* every key the app writes — a backup carries exactly these */
-const BACKUP_KEYS=['bm','nt','hz','log','goal','srs','stats','langs','salah',
+const BACKUP_KEYS=['sets','bm','nt','hz','log','goal','srs','stats','langs','salah',
                    'reciter','rate','repeat','karaoke','follow','fontsz'];
 
 async function settingsLoad(){
@@ -3301,7 +3402,7 @@ function readBackup(file){
     const known=d.srs?Object.values(d.srs).filter(v=>v>=3).length:0;
     box.innerHTML=`<div class="set-sum">
       <div>Saved <b>${esc((p.saved||'').slice(0,10)||'—')}</b></div>
-      <div>${n(d.bm)} bookmarks · ${n(d.nt)} notes · ${n(d.hz)} āyāt in memorisation · ${known} words known</div>
+      <div>${n(d.sets)} saved sets · ${n(d.bm)} bookmarks · ${n(d.nt)} notes · ${n(d.hz)} āyāt in memorisation · ${known} words known</div>
       ${d.salah&&d.salah.loc?`<div>Prayer location: ${esc(d.salah.loc.label||'set')}</div>`:''}
       <p style="margin:10px 0 8px;font-size:13.4px">Restoring replaces what is on this device now. The page then reloads.</p>
       <button class="btn pri" onclick="applyBackup()">Replace and restore</button>
