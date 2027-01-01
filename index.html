@@ -2054,14 +2054,14 @@ function arabicWords(s,a,o){
   const wr=o.wr, plain=wr?duaText(duaOf(s,a))[0]:text;
   if(!rows||!(state.karaoke||state.wbw||o.mk!=null)) return esc(plain);
   const words=(o.own&&ownWords(text,rows.length))||rows.map(r=>WBW.a[r[0]]);
-  const L=state.langs, en=L.en||!L.bn;                       // Arabic alone: meanings fall back to English
+  const L=state.langs, en=L.en, wbw=state.wbw&&(L.en||L.bn);   // with both languages off there is nothing to put under a word
   const out=[];
   for(let i=wr?wr[0]:0;i<(wr?wr[1]:rows.length);i++){
     let w=`<span class="qw" data-w="${s}-${a}-${i}">${esc(words[i])}</span>`;
     if(o.mk===i) w=`<mark>${w}</mark>`;
-    out.push(!state.wbw?w:`<span class="wu">${w}${en?`<i lang="en">${esc(WBW.e[rows[i][1]]||'')}</i>`:''}${L.bn?`<i lang="bn">${esc(WBW.b[rows[i][2]]||'')}</i>`:''}</span>`);
+    out.push(!wbw?w:`<span class="wu">${w}${en?`<i lang="en">${esc(WBW.e[rows[i][1]]||'')}</i>`:''}${L.bn?`<i lang="bn">${esc(WBW.b[rows[i][2]]||'')}</i>`:''}</span>`);
   }
-  return state.wbw?`<span class="ww">${out.join('')}</span>`:out.join(' ');
+  return wbw?`<span class="ww">${out.join('')}</span>`:out.join(' ');
 }
 function refillAr(){
   // hold the page still: whatever āyah is at the top of the screen stays there
@@ -2079,6 +2079,7 @@ async function setWbw(on){
   try{ await ensureWBW(); }catch(e){ toast('Could not unpack the word meanings'); return; }
   $$('.wbwTgl').forEach(x=>x.checked=on);
   refillAr();
+  if(on&&!state.langs.en&&!state.langs.bn) toast('Turn on EN or বাংলা to see the meanings');
 }
 const wbwToggle=()=>`<label class="tgl"><input type="checkbox" class="wbwTgl" ${state.wbw?'checked':''} onchange="setWbw(this.checked)"><span>Word meanings</span></label>`;
 
