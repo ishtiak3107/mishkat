@@ -550,6 +550,10 @@ footer a{color:var(--lapis-lt)}
 .m-had .d-en,.m-had .d-bn{margin-top:10px}
 .m-had .d-ft{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .m-evrow .m-had,.m-lk .m-had{flex:1 1 100%;background:#FBF8F0;border:1px solid var(--paper-3);border-radius:var(--r);margin-top:6px;padding:14px 16px}
+.m-ayah.short .d-ft{margin-top:8px;padding-top:0;border-top:none}
+.m-more{padding:12px 20px;border-bottom:1px solid rgba(120,100,60,.16)}
+.m-lk .m-had.m-in{padding:0}
+.m-lk .m-had span,.m-evrow .m-had span{flex:none;min-width:0;font:inherit;color:inherit;line-height:inherit}
 .m-evrow,.m-lk{flex-wrap:wrap}
 .m-had.clip .m-hb>div{max-height:190px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 .d-go{display:inline-flex;align-items:center;gap:5px;padding:4px 0;color:var(--lapis);text-align:start}
@@ -1643,6 +1647,7 @@ function nextInQueue(){
 }
 function stopAudio(){ AUD.seq++; endClip(); const el=audioEl(); el.pause(); AUD.playing=null; AUD.queue=null; AUD.paused=false; paintPlaying(); if(typeof stopKaraoke==='function') stopKaraoke(); }
 function paintPlaying(){
+  if(typeof paintHere==='function') paintHere();
   $$('.ayah.playing,.ayah.paused').forEach(e=>e.classList.remove('playing','paused'));
   $$('.playBtn.on').forEach(b=>{ b.classList.remove('on'); if(b.dataset.lbl) b.textContent=b.dataset.lbl; });
   if(AUD.playing){
@@ -2931,7 +2936,7 @@ function copyDua(id){
    Every ḥadīth citation here was resolved against the actual collection text
    before shipping; anything that could not be confirmed was left out.        */
 let MANAR=null;
-const mn={cat:'all', q:''};
+const mn={cat:'all', q:'', all:new Set()};
 
 async function ensureManar(){
   if(MANAR) return MANAR;
@@ -2965,35 +2970,52 @@ async function manarView(){
   manarList();
 }
 
+// one āyah with its translations; short: inside a sūrah or a link, where it needs fewer buttons
+function ayahBlock(s,a,short){
+  const v=QURAN[String(s)][a-1], L=state.langs; if(!v) return '';
+  return `<div class="m-ayah${short?' short':''}">
+      <div class="m-ref">${esc(META[s-1].en)} · ${ayRef(s,a)}</div>
+      ${L.ar?`<div class="d-ar" ${arBox(s,a,{own:true})}</div>`:''}
+      ${L.en?`<div class="d-en">${esc(v[1])}</div>`:''}
+      ${L.bn?`<div class="d-bn" lang="bn">${esc(v[2])}</div>`:''}
+      <div class="d-ft">
+        <button class="mini playBtn mnPlay" data-k="${s}:${a}" onclick="duaPlay(${s},${a},this)">▶ Listen</button>
+        ${short?'':`<button class="mini" onclick="jumpFrom(${s},${a})">Read in context</button>`}
+        <button class="mini star${isBm(s+':'+a)?' on':''}" onclick="toggleBm('${s}:${a}','a',this)">☆</button>
+        <button class="mini" onclick="copyAyah(${s},${a})">Copy</button>
+      </div></div>`;
+}
+function moreSurah(s){ mn.all.has(s)?mn.all.delete(s):mn.all.add(s); manarList(); }
+// recite a sūrah on its card, without leaving the page
+function playHere(s){
+  if(AUD.playing&&AUD.queue&&AUD.queue.here===s){ stopAudio(); return; }
+  if(META[s-1].c>10&&!mn.all.has(s)){ mn.all.add(s); manarList(); }
+  playAyah(s,1,{to:QURAN[String(s)].length,from:1,laps:1,here:s});
+}
+function paintHere(){
+  const s=AUD.playing&&AUD.queue&&AUD.queue.here;
+  $$('.srPlay').forEach(b=>{ const on=+b.dataset.s===s; b.classList.toggle('on',on); b.textContent=on?'■ Stop':'▶ Recite'; });
+}
 function manarText(e){
   const L=state.langs;
   if(e.k==='surah'){
     return e.r.map(s=>{
-      const m=META[s-1];
+      const m=META[s-1], few=m.c>10&&!mn.all.has(s), n=few?10:m.c;
       return `<div class="m-surah">
         <span class="m-sn">${s}</span>
         <span class="m-sar">${esc(m.ar)}</span>
         <span class="m-sen">${esc(m.en)} · ${m.c} āyāt · ${esc(m.t)}</span>
-        <button class="mini" onclick="jumpFrom(${s},1)">Open</button>
-        <button class="mini playBtn" onclick="playWhole(${s},this)">▶ Recite</button>
-      </div>`;
+        <button class="mini srPlay" data-s="${s}" onclick="playHere(${s})">▶ Recite</button>
+        <button class="mini" onclick="jumpFrom(${s},1)">Open in Qur'ān</button>
+      </div>
+      ${Array.from({length:n},(_,i)=>ayahBlock(s,i+1,true)).join('')}
+      ${m.c>10?`<div class="m-more"><button class="mini" onclick="moreSurah(${s})">${few?`Show all ${m.c} āyāt`:'Show the first 10 only'}</button></div>`:''}`;
     }).join('');
   }
   const s=e.r[0], from=e.r[1], to=e.r[2]||e.r[1];
   let h='';
   for(let a=from;a<=to;a++){
-    const v=QURAN[String(s)][a-1]; if(!v) continue;
-    h+=`<div class="m-ayah">
-      <div class="m-ref">${esc(META[s-1].en)} · ${ayRef(s,a)}</div>
-      ${L.ar?`<div class="d-ar" ${arBox(s,a,{own:true})}</div>`:''}
-      ${L.en?`<div class="d-en">${esc(v[1])}</div>`:''}
-      ${L.bn?`<div class="d-bn">${esc(v[2])}</div>`:''}
-      <div class="d-ft">
-        <button class="mini playBtn mnPlay" data-k="${s}:${a}" onclick="duaPlay(${s},${a},this)">▶ Listen</button>
-        <button class="mini" onclick="jumpFrom(${s},${a})">Read in context</button>
-        <button class="mini star${isBm(s+':'+a)?' on':''}" onclick="toggleBm('${s}:${a}','a',this)">☆</button>
-        <button class="mini" onclick="copyAyah(${s},${a})">Copy</button>
-      </div></div>`;
+    h+=ayahBlock(s,a);
   }
   return h;
 }
@@ -3004,9 +3026,9 @@ function manarMatch(e,q){
   if([e.t,e.w,e.ar].some(x=>(x||'').toLowerCase().includes(t))) return true;
   if(e.l.some(l=>(l[l.length-1]||'').toLowerCase().includes(t))) return true;
   if([e.cite,...e.ev.map(x=>x[0])].some(k=>{ const c=MANAR.C[k]; return c&&(c.label.toLowerCase().includes(t)||c.t[1].toLowerCase().includes(t)||c.t[2].includes(q)||(ta.length>1&&norm(c.t[0]).includes(ta))); })) return true;
-  if(e.k!=='surah'&&e.k!=='hadith'&&e.r){
-    const s=e.r[0];
-    for(let a=e.r[1];a<=(e.r[2]||e.r[1]);a++){
+  if(e.k!=='hadith'&&e.r) for(const s of e.k==='surah'?e.r:[e.r[0]]){
+    const whole=e.k==='surah';
+    for(let a=whole?1:e.r[1];a<=(whole?META[s-1].c:e.r[2]||e.r[1]);a++){
       const v=QURAN[String(s)]&&QURAN[String(s)][a-1];
       if(v&&((v[1]||'').toLowerCase().includes(t)||(v[2]||'').includes(q)||(ta.length>1&&norm(v[0]).includes(ta)))) return true;
     }
@@ -3034,8 +3056,8 @@ function manarList(){
           <span>${esc(x[1])}</span></div>`).join('')}</div>`:''}
       ${e.l.length?`<div class="m-links"><span class="m-lbl">Related in the Qur'ān and Sunnah</span>
         ${e.l.map(l=>{
-          if(l[0]==='q') return `<div class="m-lk"><button class="mini q" onclick="jumpFrom(${l[1]},${l[2]})">${l[1]}:${l[2]}</button><span>${esc(l[3])}</span></div>`;
-          if(l[0]==='n') return `<div class="m-lk"><button class="mini h" onclick="openNawawi(${l[1]})">Nawawī ${l[1]}</button><span>${esc(l[2])}</span></div>`;
+          if(l[0]==='q') return `<div class="m-lk"><button class="mini q" aria-expanded="false" onclick="toggleCite(this,'q:${l[1]}:${l[2]}')">${l[1]}:${l[2]} ▾</button><span>${esc(l[3])}</span></div>`;
+          if(l[0]==='n') return `<div class="m-lk"><button class="mini h" aria-expanded="false" onclick="toggleCite(this,'n:${l[1]}')">Nawawī ${l[1]} ▾</button><span>${esc(l[2])}</span></div>`;
           return `<div class="m-lk">${citeBtn(l[1],' h')}<span>${esc(l[2])}</span></div>`;
         }).join('')}</div>`:''}
     </article>`).join('')
@@ -3045,27 +3067,36 @@ function manarList(){
 
 /* the text of a cited ḥadīth, stored with this page — so it reads here, with no connection */
 function citeText(key){
-  const c=MANAR.C[key], L=state.langs, t=c.t, long=Math.max(...t.map(x=>x.length))>1000;
+  const c=MANAR.C[key];
+  return hadBox(c.label,c.g,{ar:c.t[0],en:c.t[1],bn:c.t[2]},`openCite('${key}')`);
+}
+function hadBox(label,grade,h,go){
+  const L=state.langs, t=[h.ar||'',h.en||'',h.bn||''], long=Math.max(...t.map(x=>x.length))>1000;
   return `<div class="m-had${long?' clip':''}">
-    <div class="m-ref">${esc(c.label)}${c.g?` <i>${esc(c.g)}</i>`:''}</div>
+    <div class="m-ref">${esc(label)}${grade?` <i>${esc(grade)}</i>`:''}</div>
     <div class="m-hb">
       ${L.ar?`<div class="d-ar">${esc(t[0])}</div>`:''}
       ${L.en&&t[1]?`<div class="d-en">${esc(t[1])}</div>`:''}
       ${L.bn&&t[2]?`<div class="d-bn" lang="bn">${esc(t[2])}</div>`:''}
     </div>
     <div class="d-ft">${long?`<button class="mini" onclick="const p=this.closest('.m-had');p.classList.toggle('clip');this.textContent=p.classList.contains('clip')?'Show all':'Show less'">Show all</button>`:''}
-      <button class="mini" onclick="copyCite('${key}')">Copy</button>
-      <button class="mini" onclick="openCite('${key}')">Open in Sunnah</button></div></div>`;
+      <button class="mini" onclick="copyHad(this)">Copy</button>
+      <button class="mini" onclick="${go}">Open in Sunnah</button></div></div>`;
 }
 const citeBtn=(key,cls)=>`<button class="mini${cls}" aria-expanded="false" onclick="toggleCite(this,'${key}')">${esc(citeLabel(key))} ▾</button>`;
 function toggleCite(btn,key){
   const row=btn.parentElement, open=row.querySelector('.m-had');
-  if(open) open.remove(); else row.insertAdjacentHTML('beforeend',citeText(key));
-  btn.setAttribute('aria-expanded',!open); btn.textContent=citeLabel(key)+(open?' ▾':' ▴');
+  const [k,x,y]=key.split(':');
+  if(open) open.remove();
+  else row.insertAdjacentHTML('beforeend',k==='q'
+    ?`<div class="m-had m-in">${ayahBlock(+x,+y)}</div>`
+    :k==='n'?hadBox(`An-Nawawī's Forty · ${x}`,'',HADITH.nawawi.find(h=>h.n===+x),`openNawawi(${x})`):citeText(key));
+  btn.setAttribute('aria-expanded',!open); btn.textContent=btn.textContent.replace(/[▾▴]$/,open?'▾':'▴');
+  paintPlaying();
 }
-function copyCite(key){
-  const c=MANAR.C[key], L=state.langs;
-  const s=[L.ar&&c.t[0],L.en&&c.t[1],L.bn&&c.t[2]].filter(Boolean).concat('— '+c.label).join('\n\n');
+function copyHad(btn){
+  const b=btn.closest('.m-had');
+  const s=[...b.querySelectorAll('.m-hb>div')].map(x=>x.textContent).concat('— '+b.querySelector('.m-ref').firstChild.textContent).join('\n\n');
   navigator.clipboard.writeText(s).then(()=>toast('Ḥadīth copied')).catch(()=>toast('Could not copy'));
 }
 
@@ -3456,7 +3487,7 @@ const ABOUT=[
  ['manar','Manār','المنار','Texts given special emphasis',
   "Āyāt and ḥadīth the Prophet ﷺ or the scholars singled out — the greatest āyah, the sūrah worth a third of the Qur'ān, the ḥadīth of intentions.",
   ['Each card gives the text, why it is emphasised, and the evidence for that',
-   'Links lead on to related āyāt and ḥadīth, with a Back button to return'],
+   'Tap any reference to read that āyah or ḥadīth on the spot, or open it in its place'],
   'Works offline, including the text of every ḥadīth cited here.'],
  ['salah','Ṣalāh','الصلاة','Prayer times',
   "Today's prayer times for where you are, with a countdown to the next prayer.",
@@ -3929,6 +3960,7 @@ async function boot(){
     META=JSON.parse(DATA.META);
     msg.textContent='Unpacking the muṣḥaf — 6,236 āyāt…';
     QURAN=await gunzip(DATA.QURAN);
+    for(const s in QURAN) for(const v of QURAN[s]) if(v[1].includes('&quot;')) v[1]=v[1].replace(/&quot;/g,'"');
     msg.textContent='Unpacking the vocabulary — 2,000 words…';
     VOCAB=await gunzip(DATA.VOCAB);
     msg.textContent='Unpacking the ḥadīth…';
